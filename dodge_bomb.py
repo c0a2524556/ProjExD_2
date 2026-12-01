@@ -1,4 +1,5 @@
 import os
+import random
 import sys
 import pygame as pg
 
@@ -23,6 +24,14 @@ def main():
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
+    bb_img = pg.Surface((20, 20))  # 一辺が20の空のSurfaceを作る
+    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)  # 半径10の赤い円を描く
+    bb_img.set_colorkey((0, 0, 0))  # 四隅の黒い部分を透明にする
+    bb_rct = bb_img.get_rect()  # 爆弾Rectを取得する
+    # 爆弾がはじめから画面の外にはみ出さないよう，半径10の分だけ内側で乱数を取る
+    bb_rct.centerx = random.randint(10, WIDTH - 10)
+    bb_rct.centery = random.randint(10, HEIGHT - 10)
+    vx, vy = +5, +5  # 爆弾の横方向速度，縦方向速度
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -30,6 +39,8 @@ def main():
             if event.type == pg.QUIT: 
                 return
         screen.blit(bg_img, [0, 0]) 
+        bb_rct.move_ip(vx, vy)  # 爆弾を速度に応じて移動させる
+        screen.blit(bb_img, bb_rct)
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
         for key, tpl in DELTA.items():
