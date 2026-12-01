@@ -71,12 +71,13 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     """
     bb_accs = [a for a in range(1, 11)]  # 加速度のリスト（1倍～10倍）
     bb_imgs = []  # 爆弾Surfaceのリスト（半径10～100）
-    for r in range(1, 11):
-        bb_img = pg.Surface((20*r, 20*r))
+    for r in range(1, 11):  # r：爆弾の大きさの段階（1～10）
+        bb_img = pg.Surface((20*r, 20*r))  # 一辺が20*rの空のSurfaceを作る
+        # Surfaceの中心(10*r, 10*r)に，半径10*rの赤い円を描く
         pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
         bb_img.set_colorkey((0, 0, 0))  # 四隅の黒い部分を透明にする
-        bb_imgs.append(bb_img)
-    return bb_imgs, bb_accs
+        bb_imgs.append(bb_img)  # 作った爆弾Surfaceをリストに追加する
+    return bb_imgs, bb_accs  # 爆弾Surfaceのリストと加速度のリストを返す
 
 def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     """
