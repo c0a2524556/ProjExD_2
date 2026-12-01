@@ -8,7 +8,7 @@ import pygame as pg
 
 WIDTH, HEIGHT = 1100, 650
 
-DELTA = { 
+DELTA = {  # 押下キーと移動量の対応辞書（キー：押下キー，値：移動量タプル）
     pg.K_UP: (0, -5),
     pg.K_DOWN: (0, +5),
     pg.K_LEFT: (-5, 0),
@@ -17,6 +17,7 @@ DELTA = {
 
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
 
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     """
@@ -30,6 +31,7 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:  # 縦方向判定
         tate = False
     return yoko, tate
+
 
 def gameover(screen: pg.Surface) -> None:
     """
@@ -63,6 +65,7 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update()
     time.sleep(5)
 
+
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     """
     時間とともに爆弾を拡大，加速させるためのリストを準備する
@@ -78,6 +81,7 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
         bb_img.set_colorkey((0, 0, 0))  # 四隅の黒い部分を透明にする
         bb_imgs.append(bb_img)  # 作った爆弾Surfaceをリストに追加する
     return bb_imgs, bb_accs  # 爆弾Surfaceのリストと加速度のリストを返す
+
 
 def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     """
@@ -100,6 +104,7 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     }
     return kk_dict
 
+
 def calc_orientation(org: pg.Rect, dst: pg.Rect,
                      current_xy: tuple[float, float]) -> tuple[float, float]:
     """
@@ -119,10 +124,11 @@ def calc_orientation(org: pg.Rect, dst: pg.Rect,
     vy = y_diff / norm * math.sqrt(50)
     return vx, vy
 
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
-    bg_img = pg.image.load("fig/pg_bg.jpg")    
+    bg_img = pg.image.load("fig/pg_bg.jpg")
     kk_imgs = get_kk_imgs()  # 飛ぶ方向ごとのこうかとん画像の辞書
     kk_img = kk_imgs[(0, 0)]
     kk_rct = kk_img.get_rect()
@@ -138,12 +144,12 @@ def main():
     tmr = 0
     while True:
         for event in pg.event.get():
-            if event.type == pg.QUIT: 
+            if event.type == pg.QUIT:
                 return
         if kk_rct.colliderect(bb_rct):  # こうかとんと爆弾が重なっていたら
             gameover(screen)  # ゲームオーバー画面を5秒間表示する
             return
-        screen.blit(bg_img, [0, 0]) 
+        screen.blit(bg_img, [0, 0])
         vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))  # こうかとんへ向かう
         stage = min(tmr // 500, 9)  # 500フレーム（10秒）ごとに1段階上げる
         avx = vx * bb_accs[stage]  # 加速後の横方向速度
