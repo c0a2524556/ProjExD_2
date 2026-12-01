@@ -16,6 +16,20 @@ DELTA = {
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
+def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
+    """
+    引数：こうかとんRect または 爆弾Rect
+    戻り値：タプル（横方向判定結果，縦方向判定結果）
+    画面内ならTrue，画面外ならFalse
+    """
+    yoko, tate = True, True
+    if obj_rct.left < 0 or WIDTH < obj_rct.right:  # 横方向判定
+        yoko = False
+    if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:  # 縦方向判定
+        tate = False
+    return yoko, tate
+
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -40,6 +54,11 @@ def main():
                 return
         screen.blit(bg_img, [0, 0]) 
         bb_rct.move_ip(vx, vy)  # 爆弾を速度に応じて移動させる
+        yoko, tate = check_bound(bb_rct)
+        if not yoko:  # 横方向にはみ出したら
+            vx *= -1  # 横方向速度の符号を反転する
+        if not tate:  # 縦方向にはみ出したら
+            vy *= -1  # 縦方向速度の符号を反転する
         screen.blit(bb_img, bb_rct)
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
@@ -48,6 +67,8 @@ def main():
                 sum_mv[0] += tpl[0]  # 横方向の移動量を加算
                 sum_mv[1] += tpl[1]  # 縦方向の移動量を加算
         kk_rct.move_ip(sum_mv)
+        if check_bound(kk_rct) != (True, True):  # 画面外に出てしまったら
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
         screen.blit(kk_img, kk_rct)
         pg.display.update()
         tmr += 1
