@@ -62,6 +62,21 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update()
     time.sleep(5)
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    """
+    時間とともに爆弾を拡大，加速させるためのリストを準備する
+    戻り値：タプル（大きさを10段階に変えた爆弾Surfaceのリスト，
+                    10段階の加速度のリスト）
+    """
+    bb_accs = [a for a in range(1, 11)]  # 加速度のリスト（1倍～10倍）
+    bb_imgs = []  # 爆弾Surfaceのリスト（半径10～100）
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
+        bb_img.set_colorkey((0, 0, 0))  # 四隅の黒い部分を透明にする
+        bb_imgs.append(bb_img)
+    return bb_imgs, bb_accs
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -69,9 +84,8 @@ def main():
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
-    bb_img = pg.Surface((20, 20))  # 一辺が20の空のSurfaceを作る
-    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)  # 半径10の赤い円を描く
-    bb_img.set_colorkey((0, 0, 0))  # 四隅の黒い部分を透明にする
+    bb_imgs, bb_accs = init_bb_imgs()  # 拡大爆弾のリスト，加速度のリスト
+    bb_img = bb_imgs[0]
     bb_rct = bb_img.get_rect()  # 爆弾Rectを取得する
     # 爆弾がはじめから画面の外にはみ出さないよう，半径10の分だけ内側で乱数を取る
     bb_rct.centerx = random.randint(10, WIDTH - 10)
@@ -87,7 +101,14 @@ def main():
             gameover(screen)  # ゲームオーバー画面を5秒間表示する
             return
         screen.blit(bg_img, [0, 0]) 
-        bb_rct.move_ip(vx, vy)  # 爆弾を速度に応じて移動させる
+        stage = min(tmr // 500, 9)  # 500フレーム（10秒）ごとに1段階上げる
+        avx = vx * bb_accs[stage]  # 加速後の横方向速度
+        avy = vy * bb_accs[stage]  # 加速後の縦方向速度
+        bb_img = bb_imgs[stage]  # 拡大後の爆弾Surface
+        bb_rct.width = bb_img.get_rect().width  # 爆弾Rectの大きさも合わせる
+        bb_rct.height = bb_img.get_rect().height
+        bb_rct.clamp_ip(screen.get_rect())  # 拡大ではみ出した分は画面内に戻す
+        bb_rct.move_ip(avx, avy)  # 爆弾を速度に応じて移動させる
         yoko, tate = check_bound(bb_rct)
         if not yoko:  # 横方向にはみ出したら
             vx *= -1  # 横方向速度の符号を反転する
