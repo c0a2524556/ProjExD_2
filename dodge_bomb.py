@@ -77,11 +77,33 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
         bb_imgs.append(bb_img)
     return bb_imgs, bb_accs
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+    飛ぶ方向に従ってこうかとん画像を切り替えるための辞書を作る
+    戻り値：辞書（キー：押下キーに対する移動量の合計値タプル，
+                  値：その方向を向いたこうかとん画像Surface）
+    """
+    kk_img_l = pg.image.load("fig/3.png")  # 左向きのこうかとん（元画像）
+    kk_img_r = pg.transform.flip(kk_img_l, True, False)  # 右向きのこうかとん
+    kk_dict = {
+        (0, 0): pg.transform.rotozoom(kk_img_l, 0, 0.9),  # キー押下がない場合
+        (+5, 0): pg.transform.rotozoom(kk_img_r, 0, 0.9),  # 右
+        (+5, -5): pg.transform.rotozoom(kk_img_r, 45, 0.9),  # 右上
+        (0, -5): pg.transform.rotozoom(kk_img_r, 90, 0.9),  # 上
+        (-5, -5): pg.transform.rotozoom(kk_img_l, -45, 0.9),  # 左上
+        (-5, 0): pg.transform.rotozoom(kk_img_l, 0, 0.9),  # 左
+        (-5, +5): pg.transform.rotozoom(kk_img_l, 45, 0.9),  # 左下
+        (0, +5): pg.transform.rotozoom(kk_img_r, -90, 0.9),  # 下
+        (+5, +5): pg.transform.rotozoom(kk_img_r, -45, 0.9),  # 右下
+    }
+    return kk_dict
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")    
-    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_imgs = get_kk_imgs()  # 飛ぶ方向ごとのこうかとん画像の辞書
+    kk_img = kk_imgs[(0, 0)]
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
     bb_imgs, bb_accs = init_bb_imgs()  # 拡大爆弾のリスト，加速度のリスト
@@ -124,6 +146,7 @@ def main():
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):  # 画面外に出てしまったら
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
+        kk_img = kk_imgs[tuple(sum_mv)]  # 飛ぶ方向に応じた画像に切り替える
         screen.blit(kk_img, kk_rct)
         pg.display.update()
         tmr += 1
