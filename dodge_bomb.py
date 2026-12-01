@@ -1,3 +1,4 @@
+import math
 import os
 import random
 import sys
@@ -98,6 +99,25 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     }
     return kk_dict
 
+def calc_orientation(org: pg.Rect, dst: pg.Rect,
+                     current_xy: tuple[float, float]) -> tuple[float, float]:
+    """
+    orgから見て，dstがある方向（＝移動すべき方向）のベクトルを計算する
+    引数1 org：爆弾Rect
+    引数2 dst：こうかとんRect
+    引数3 current_xy：計算前の方向ベクトル（今の爆弾の速度）
+    戻り値：ノルムが√50になるように正規化した方向ベクトル（vx, vy）
+            ただし，orgとdstの距離が300未満なら，慣性としてcurrent_xyを返す
+    """
+    x_diff = dst.centerx - org.centerx  # 差ベクトルのx成分
+    y_diff = dst.centery - org.centery  # 差ベクトルのy成分
+    norm = math.sqrt(x_diff**2 + y_diff**2)  # 差ベクトルのノルム（＝距離）
+    if norm < 300:  # 近すぎるときは追従せず，今の方向にそのまま進む
+        return current_xy
+    vx = x_diff / norm * math.sqrt(50)  # ノルムが√50になるように正規化する
+    vy = y_diff / norm * math.sqrt(50)
+    return vx, vy
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -123,6 +143,7 @@ def main():
             gameover(screen)  # ゲームオーバー画面を5秒間表示する
             return
         screen.blit(bg_img, [0, 0]) 
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))  # こうかとんへ向かう
         stage = min(tmr // 500, 9)  # 500フレーム（10秒）ごとに1段階上げる
         avx = vx * bb_accs[stage]  # 加速後の横方向速度
         avy = vy * bb_accs[stage]  # 加速後の縦方向速度
