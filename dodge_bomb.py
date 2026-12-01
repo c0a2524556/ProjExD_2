@@ -75,9 +75,9 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     bb_accs = [a for a in range(1, 11)]  # 加速度のリスト（1倍～10倍）
     bb_imgs = []  # 爆弾Surfaceのリスト（半径10～100）
     for r in range(1, 11):  # r：爆弾の大きさの段階（1～10）
-        bb_img = pg.Surface((20*r, 20*r))  # 一辺が20*rの空のSurfaceを作る
+        bb_img = pg.Surface((20 * r, 20 * r))  # 一辺が20*rの空のSurfaceを作る
         # Surfaceの中心(10*r, 10*r)に，半径10*rの赤い円を描く
-        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
+        pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
         bb_img.set_colorkey((0, 0, 0))  # 四隅の黒い部分を透明にする
         bb_imgs.append(bb_img)  # 作った爆弾Surfaceをリストに追加する
     return bb_imgs, bb_accs  # 爆弾Surfaceのリストと加速度のリストを返す
@@ -117,7 +117,7 @@ def calc_orientation(org: pg.Rect, dst: pg.Rect,
     """
     x_diff = dst.centerx - org.centerx  # 差ベクトルのx成分
     y_diff = dst.centery - org.centery  # 差ベクトルのy成分
-    norm = math.sqrt(x_diff**2 + y_diff**2)  # 差ベクトルのノルム（＝距離）
+    norm = math.sqrt(x_diff ** 2 + y_diff ** 2)  # 差ベクトルのノルム（＝距離）
     if norm < 300:  # 近すぎるときは追従せず，今の方向にそのまま進む
         return current_xy
     vx = x_diff / norm * math.sqrt(50)  # ノルムが√50になるように正規化する
