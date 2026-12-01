@@ -52,6 +52,8 @@ def main():
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
+        if kk_rct.colliderect(bb_rct):  # こうかとんと爆弾が重なっていたら
+            return  # ゲームオーバー（main関数から抜ける）
         screen.blit(bg_img, [0, 0]) 
         bb_rct.move_ip(vx, vy)  # 爆弾を速度に応じて移動させる
         yoko, tate = check_bound(bb_rct)
